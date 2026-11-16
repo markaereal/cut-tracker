@@ -285,7 +285,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   const toD = n => new Date(n*DAY);
   const f1 = x => x.toFixed(1);
   const fInt = d3.format(",");
-  const defaultSess = s => { const w = new Date(dn(s)*DAY).getUTCDay(); return w===1||w===4 ? "upper" : (w===2||w===5 ? "lower" : "rest"); };
+  const defaultSess = s => { const w = new Date(dn(s)*DAY).getUTCDay(); return w===2||w===5 ? "upper" : (w===3||w===6 ? "lower" : "rest"); };
   const kcalTarget = e => (e.session==="upper"||e.session==="lower") ? PLAN.gymKcal : (e.session==="rest" ? PLAN.restKcal : (defaultSess(e.date)==="rest"?PLAN.restKcal:PLAN.gymKcal));
 
   let entries = [];          // sorted by date asc
