@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cut">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ECEEEA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#08090B">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -17,9 +17,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <style>
 :root{
-  --ground:#ECEEEA; --panel:#FFFFFF; --sunk:#E2E5DF;
-  --ink:#121412; --ink2:#4B514B; --faint:#9AA19A;
-  --accent:#F2541B; --accent-ink:#B83A0C;
+  --ground:#08090B; --panel:#121418; --sunk:#1D2025;
+  --ink:#E6E4DE; --ink2:#9A9DA3; --faint:#5C6067;
+  --accent:#F2B01E; --accent-ink:#FFC845;
   --ease-out:cubic-bezier(0.23,1,0.32,1);
   --r:6px;
 }
@@ -29,7 +29,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .grid>*,.trio>*,.panel,form,.pair>div{min-width:0}
 form input,.rdate input{max-width:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:Archivo,system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-tap-highlight-color:transparent}
-::selection{background:var(--accent);color:#fff}
+::selection{background:var(--accent);color:var(--ground)}
+html{color-scheme:dark;background:var(--ground)}
 input,button,select{font:inherit;color:inherit}
 .num,td,input[type=number]{font-variant-numeric:tabular-nums}
 .wrap{max-width:1200px;margin:0 auto;padding:calc(32px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left))}
@@ -56,7 +57,7 @@ form input:focus-visible,button:focus-visible,.seg input:focus-visible+span{outl
 .seg label{margin:0;position:relative}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{display:block;text-align:center;padding:9px 0;border-radius:4px;font-weight:600;font-size:16px;cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 160ms var(--ease-out)}
-.seg input:checked+span{background:var(--ink);color:#fff}
+.seg input:checked+span{background:var(--ink);color:var(--ground)}
 .seg span:active{transform:scale(.97)}
 .seg.five{grid-template-columns:repeat(5,1fr)}
 .seg.five span{font-size:15px}
@@ -65,7 +66,7 @@ form input:focus-visible,button:focus-visible,.seg input:focus-visible+span{outl
 .effort{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:end;height:64px;background:var(--sunk);border-radius:var(--r);padding:6px}
 .effort label{margin:0;position:relative;height:100%;display:flex;align-items:flex-end;cursor:pointer}
 .effort input{position:absolute;opacity:0;width:1px;height:1px}
-.effort span{display:block;width:100%;border-radius:3px;background:#C7CCC4;transform-origin:bottom;transition:background-color 160ms ease,transform 160ms var(--ease-out)}
+.effort span{display:block;width:100%;border-radius:3px;background:#2E3238;transform-origin:bottom;transition:background-color 160ms ease,transform 160ms var(--ease-out)}
 .effort label.on span{background:var(--accent)}
 .effort label:active span{transform:scaleY(.92)}
 .effort input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
@@ -75,18 +76,18 @@ form input:focus-visible,button:focus-visible,.seg input:focus-visible+span{outl
 button{border:0;border-radius:var(--r);padding:12px 18px;font-weight:700;cursor:pointer;touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 160ms ease}
 button:active{transform:scale(.97)}
 button:disabled{opacity:.5;cursor:default;transform:none}
-.primary{background:var(--accent);color:#fff;flex:1}
+.primary{background:var(--accent);color:var(--ground);flex:1}
 @media (hover:hover) and (pointer:fine){.primary:hover{background:var(--accent-ink)}.ghost:hover{background:var(--sunk)}tbody tr:hover{background:var(--ground)}}
 .ghost{background:transparent;color:var(--ink2);padding:12px 10px}
 .status{font-size:15px;color:var(--ink2);min-height:22px;margin:10px 0 0;transition:opacity 200ms ease}
-.status.err{color:var(--accent-ink)}
+.status.err{color:#FF7A59}
 .where{font-size:14px;color:var(--ink2);margin:18px 0 0;padding-top:14px;border-top:0;background:none}
 .chart{position:relative;width:100%}
 .chart svg{display:block;overflow:visible}
 .chart .axis text{fill:var(--ink2);font-size:12px;font-family:Archivo,sans-serif}
 .chart .axis path,.chart .axis line{stroke:none}
 .chart .gridline{stroke:var(--sunk)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:14px;line-height:1.4;padding:8px 10px;border-radius:4px;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity 120ms ease,transform 160ms var(--ease-out);z-index:2}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--ground);font-size:14px;line-height:1.4;padding:8px 10px;border-radius:4px;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity 120ms ease,transform 160ms var(--ease-out);z-index:2}
 .tip.on{opacity:1;transform:none}
 .tip b{font-weight:700}
 .trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
@@ -98,7 +99,7 @@ th{text-align:right;font-weight:600;color:var(--ink2);font-size:14px;padding:8px
 td{text-align:right;padding:10px;background:transparent;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 tbody tr{cursor:pointer;transition:background-color 120ms ease}
-tbody tr:nth-child(odd){background:#F6F7F4}
+tbody tr:nth-child(odd){background:#171A1E}
 .log{margin-top:16px;overflow-x:auto}
 .backup{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
 .solid{background:var(--sunk);color:var(--ink);font-weight:600;padding:10px 14px;border-radius:var(--r);cursor:pointer;font-size:15px;transition:transform 160ms var(--ease-out)}
@@ -144,7 +145,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 @media (max-width:860px){
   .tabs{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -1px 0 var(--sunk)}
   .tabs button{background:transparent;color:var(--ink2);font-weight:700;font-size:15px;padding:12px 0;border-radius:var(--r)}
-  .tabs button[aria-current=page]{background:var(--ink);color:#fff}
+  .tabs button[aria-current=page]{background:var(--ink);color:var(--ground)}
   body[data-view=today] [data-tab]:not([data-tab~=today]),
   body[data-view=progress] [data-tab]:not([data-tab~=progress]),
   body[data-view=history] [data-tab]:not([data-tab~=history]){display:none}
@@ -260,7 +261,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     </section>
     <section class="panel" id="sleep">
       <h2>Sleep quality</h2>
-      <p class="sub" id="sleep-sub">Last 21 days, 1 (awful) to 5 (great). Orange nights were below good.</p>
+      <p class="sub" id="sleep-sub">Last 21 days, 1 (awful) to 5 (great). Yellow nights were below good.</p>
       <div class="chart" id="sleep-chart"></div>
     </section>
   </div>
@@ -454,7 +455,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     const wk = entries.filter(e => dn(e.date) > end-7 && dn(e.date) <= end);
     const setSub = (id, text, val) => { const el=$(id); el.textContent=""; if(val==null){ el.textContent=text; return; } const a=document.createElement("span"); a.textContent="7-day average "; const b=document.createElement("b"); b.textContent=val; const c=document.createElement("span"); c.textContent=text; el.append(a,b,c); };
     const kc = wk.filter(e=>typeof e.kcal==="number");
-    if(kc.length){ const a=d3.mean(kc,e=>e.kcal), t=d3.mean(kc,e=>kcalTarget(e)); setSub("kcal-sub", " against a "+fInt(Math.round(t))+" target. Orange days went over.", fInt(Math.round(a))+" kcal"); }
+    if(kc.length){ const a=d3.mean(kc,e=>e.kcal), t=d3.mean(kc,e=>kcalTarget(e)); setSub("kcal-sub", " against a "+fInt(Math.round(t))+" target. Yellow days went over.", fInt(Math.round(a))+" kcal"); }
     else setSub("kcal-sub","Last 21 days. Ticks mark each day's target: 2100 on gym days, 1800 on rest days.");
     const pr = wk.filter(e=>typeof e.protein==="number");
     if(pr.length){ const hit = pr.filter(e=>e.protein>=PLAN.protein).length; setSub("protein-sub", ". Hit 160 g on "+hit+" of "+pr.length+" logged days.", Math.round(d3.mean(pr,e=>e.protein))+" g"); }
@@ -464,7 +465,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     else setSub("steps-sub","Last 21 days against 10,500.");
     const sl = wk.filter(e=>typeof e.sleep==="number");
     if(sl.length){ const good = sl.filter(e=>e.sleep>=4).length; setSub("sleep-sub", " out of 5. Good or better on "+good+" of "+sl.length+" nights.", (Math.round(d3.mean(sl,e=>e.sleep)*10)/10).toFixed(1)); }
-    else setSub("sleep-sub","Last 21 days, 1 (awful) to 5 (great). Orange nights were below good.");
+    else setSub("sleep-sub","Last 21 days, 1 (awful) to 5 (great). Yellow nights were below good.");
     const mAvg = k => { const xs = wk.filter(e=>typeof e[k]==="number"); return xs.length ? Math.round(d3.mean(xs,e=>e[k]))+" g "+k : null; };
     const macros = ["protein","carbs","fat"].map(mAvg).filter(Boolean);
     if(kc.length && macros.length>1){ const m=document.createElement("span"); m.textContent=" Macros a day: "+macros.join(", ")+"."; $("kcal-sub").appendChild(m); }
