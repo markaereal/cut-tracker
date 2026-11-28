@@ -58,6 +58,19 @@ form input:focus-visible,button:focus-visible,.seg input:focus-visible+span{outl
 .seg span{display:block;text-align:center;padding:9px 0;border-radius:4px;font-weight:600;font-size:16px;cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 160ms var(--ease-out)}
 .seg input:checked+span{background:var(--ink);color:#fff}
 .seg span:active{transform:scale(.97)}
+.seg.five{grid-template-columns:repeat(5,1fr)}
+.seg.five span{font-size:15px}
+.effort-wrap{margin-top:10px}
+.effort-wrap[hidden]{display:none}
+.effort{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:end;height:64px;background:var(--sunk);border-radius:var(--r);padding:6px}
+.effort label{margin:0;position:relative;height:100%;display:flex;align-items:flex-end;cursor:pointer}
+.effort input{position:absolute;opacity:0;width:1px;height:1px}
+.effort span{display:block;width:100%;border-radius:3px;background:#C7CCC4;transform-origin:bottom;transition:background-color 160ms ease,transform 160ms var(--ease-out)}
+.effort label.on span{background:var(--accent)}
+.effort label:active span{transform:scaleY(.92)}
+.effort input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.effort-read{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);margin:6px 0 0}
+.effort-read b{color:var(--ink);font-weight:600}
 .actions{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
 button{border:0;border-radius:var(--r);padding:12px 18px;font-weight:700;cursor:pointer;touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 160ms ease}
 button:active{transform:scale(.97)}
@@ -172,25 +185,42 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   <div class="grid">
     <section class="panel" id="log-day" data-tab="today">
       <h2>Log a day</h2>
-      <p class="sub">Each morning: today's weight, plus yesterday's food, steps and session.</p>
+      <p class="sub">Each morning: today's weight, plus yesterday's session, food and steps, and last night's sleep.</p>
       <form id="form" autocomplete="off" novalidate>
         <label for="f-date">Date</label>
         <input id="f-date" type="date" required>
         <label for="f-weight">Morning weight <span>kg</span></label>
         <input id="f-weight" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 76,4">
+        <label id="sess-label">Gym session <span>Hevy</span></label>
+        <div class="seg" role="radiogroup" aria-labelledby="sess-label">
+          <label><input type="radio" name="sess" value="upper"><span>Upper</span></label>
+          <label><input type="radio" name="sess" value="lower"><span>Lower</span></label>
+          <label><input type="radio" name="sess" value="rest"><span>Rest</span></label>
+        </div>
+        <div class="effort-wrap" id="effort-wrap" hidden>
+          <label id="effort-label">Effort <span>how hard you pushed</span></label>
+          <div class="effort" id="effort" role="radiogroup" aria-labelledby="effort-label"></div>
+          <p class="effort-read"><span>Easy</span><span id="effort-val">Tap a bar</span><span>All out</span></p>
+        </div>
         <div class="pair">
           <div><label for="f-kcal">Calories <span>Yazio</span></label>
           <input id="f-kcal" type="number" inputmode="numeric" step="1" min="0" max="9000" placeholder="1950"></div>
           <div><label for="f-protein">Protein <span>g</span></label>
           <input id="f-protein" type="number" inputmode="numeric" step="1" min="0" max="500" placeholder="160"></div>
+          <div><label for="f-carbs">Carbs <span>g</span></label>
+          <input id="f-carbs" type="number" inputmode="numeric" step="1" min="0" max="1000" placeholder="200"></div>
+          <div><label for="f-fat">Fat <span>g</span></label>
+          <input id="f-fat" type="number" inputmode="numeric" step="1" min="0" max="500" placeholder="60"></div>
         </div>
         <label for="f-steps">Steps <span>phone</span></label>
         <input id="f-steps" type="number" inputmode="numeric" step="1" min="0" max="100000" placeholder="10500">
-        <label id="sess-label">Session <span>Hevy</span></label>
-        <div class="seg" role="radiogroup" aria-labelledby="sess-label">
-          <label><input type="radio" name="sess" value="upper"><span>Upper</span></label>
-          <label><input type="radio" name="sess" value="lower"><span>Lower</span></label>
-          <label><input type="radio" name="sess" value="rest"><span>Rest</span></label>
+        <label id="sleep-label">Sleep quality</label>
+        <div class="seg five" role="radiogroup" aria-labelledby="sleep-label">
+          <label><input type="radio" name="sleep" value="1"><span>Awful</span></label>
+          <label><input type="radio" name="sleep" value="2"><span>Poor</span></label>
+          <label><input type="radio" name="sleep" value="3"><span>OK</span></label>
+          <label><input type="radio" name="sleep" value="4"><span>Good</span></label>
+          <label><input type="radio" name="sleep" value="5"><span>Great</span></label>
         </div>
         <div class="actions">
           <button type="submit" class="primary" id="save">Save day</button>
@@ -212,28 +242,6 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     </section>
   </div>
 
-  <section class="panel routine" id="routine" data-tab="today">
-    <div class="rhead">
-      <div><h2>Routine</h2><p class="sub" id="r-sub">Tick things off as you do them.</p></div>
-      <div class="rdate">
-        <button type="button" class="solid icon" id="r-prev" aria-label="Previous day"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <input type="date" id="r-date" aria-label="Routine day">
-        <button type="button" class="solid icon" id="r-next" aria-label="Next day"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
-    </div>
-    <div class="seg rswitch" role="radiogroup" aria-label="Morning or evening">
-      <label><input type="radio" name="rpart" value="am"><span>Morning</span></label>
-      <label><input type="radio" name="rpart" value="pm"><span>Evening</span></label>
-    </div>
-    <div class="rcols" id="rcols">
-      <div class="rp-am"><h3>Morning</h3><ul class="checks" id="r-am"></ul></div>
-      <div class="rp-pm"><h3>Evening</h3><ul class="checks" id="r-pm"></ul></div>
-    </div>
-    <h3 class="rg-title">Last 14 days</h3>
-    <div class="rgrid" id="r-grid"></div>
-    <div class="actions"><button type="button" class="solid" id="r-edit">Edit items</button><button type="button" class="solid" id="r-post" hidden>Accutane finished: switch routine</button></div>
-  </section>
-
   <div class="trio" data-tab="progress">
     <section class="panel" id="calories">
       <h2>Calories</h2>
@@ -249,6 +257,11 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
       <h2>Steps</h2>
       <p class="sub" id="steps-sub">Last 21 days against 10,500.</p>
       <div class="chart" id="steps-chart"></div>
+    </section>
+    <section class="panel" id="sleep">
+      <h2>Sleep quality</h2>
+      <p class="sub" id="sleep-sub">Last 21 days, 1 (awful) to 5 (great). Orange nights were below good.</p>
+      <div class="chart" id="sleep-chart"></div>
     </section>
   </div>
 
@@ -289,6 +302,8 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   const kcalTarget = e => (e.session==="upper"||e.session==="lower") ? PLAN.gymKcal : (e.session==="rest" ? PLAN.restKcal : (defaultSess(e.date)==="rest"?PLAN.restKcal:PLAN.gymKcal));
 
   let entries = [];          // sorted by date asc
+  const SLEEP = {1:"Awful",2:"Poor",3:"OK",4:"Good",5:"Great"};
+  const effortWord = v => v<=3?"Easy":v<=6?"Moderate":v<=8?"Hard":v===9?"Very hard":"All out";
 
   const $ = id => document.getElementById(id);
   const form = $("form"), status = $("status");
@@ -416,10 +431,10 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     const rows = days.map(n => { const s = ds(n), e = map.get(s) || {date:s}; return {n, s, v: typeof e[key]==="number" ? e[key] : null, t: targetFn(e)}; });
     const svg = d3.select(box).append("svg").attr("width",W).attr("height",H).attr("role","img").attr("aria-label",key+" last 21 days");
     const x = d3.scaleBand().domain(days).range([m.l, W-m.r]).padding(.25);
-    const max = Math.max(d3.max(rows,r=>r.v)||0, d3.max(rows,r=>r.t)) * 1.1;
+    const max = key==="sleep" ? 5 : Math.max(d3.max(rows,r=>r.v)||0, d3.max(rows,r=>r.t)) * 1.1;
     const y = d3.scaleLinear().domain([0,max]).nice(4).range([H-m.b, m.t]);
     svg.append("g").selectAll("line").data(y.ticks(4)).join("line").attr("class","gridline").attr("x1",m.l).attr("x2",W-m.r).attr("y1",d=>y(d)).attr("y2",d=>y(d));
-    svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(6).tickFormat(d3.format("~s")));
+    svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(6).tickFormat(key==="sleep" ? d3.format("d") : d3.format("~s")));
     svg.append("g").attr("class","axis").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues(days.filter((d,i)=>i%7===0||i===20)).tickFormat(n=>fmtDate(toD(n))).tickSize(0).tickPadding(8));
     const good = r => key==="kcal" ? r.v <= r.t + 50 : r.v >= r.t;
     svg.append("g").selectAll("rect").data(rows.filter(r=>r.v!=null)).join("rect")
@@ -430,7 +445,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
       .attr("stroke","var(--ink)").attr("stroke-width",2).attr("opacity",.35);
     const T = tip(box);
     svg.append("g").selectAll("rect").data(rows).join("rect").attr("x",r=>x(r.n)-x.step()*x.paddingInner()/2).attr("width",x.step()).attr("y",m.t).attr("height",H-m.t-m.b).attr("fill","transparent")
-      .on("pointerenter pointermove", (ev,r) => T.show([fmtDay(toD(r.n)), r.v==null ? "Not logged" : fmt(r.v)+unit, "Target "+fmt(r.t)+unit], x(r.n)+x.bandwidth()/2, r.v==null? y(r.t) : y(r.v)))
+      .on("pointerenter pointermove", (ev,r) => T.show([fmtDay(toD(r.n)), r.v==null ? "Not logged" : fmt(r.v)+unit].concat(key==="sleep" ? [] : ["Target "+fmt(r.t)+unit]), x(r.n)+x.bandwidth()/2, r.v==null? y(r.t) : y(r.v)))
       .on("pointerleave", () => T.hide());
   }
 
@@ -447,15 +462,22 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     const st = wk.filter(e=>typeof e.steps==="number");
     if(st.length){ setSub("steps-sub", " against 10,500.", fInt(Math.round(d3.mean(st,e=>e.steps)))); }
     else setSub("steps-sub","Last 21 days against 10,500.");
+    const sl = wk.filter(e=>typeof e.sleep==="number");
+    if(sl.length){ const good = sl.filter(e=>e.sleep>=4).length; setSub("sleep-sub", " out of 5. Good or better on "+good+" of "+sl.length+" nights.", (Math.round(d3.mean(sl,e=>e.sleep)*10)/10).toFixed(1)); }
+    else setSub("sleep-sub","Last 21 days, 1 (awful) to 5 (great). Orange nights were below good.");
+    const mAvg = k => { const xs = wk.filter(e=>typeof e[k]==="number"); return xs.length ? Math.round(d3.mean(xs,e=>e[k]))+" g "+k : null; };
+    const macros = ["protein","carbs","fat"].map(mAvg).filter(Boolean);
+    if(kc.length && macros.length>1){ const m=document.createElement("span"); m.textContent=" Macros a day: "+macros.join(", ")+"."; $("kcal-sub").appendChild(m); }
+    const ef = wk.filter(e=>typeof e.effort==="number");
     const sess = wk.filter(e=>e.session==="upper"||e.session==="lower").length;
-    $("weight-sub").textContent = "The dashed line is where the plan says you should be each day. " + (wk.length ? "Gym sessions this week: "+sess+" of 4." : "");
+    $("weight-sub").textContent = "The dashed line is where the plan says you should be each day. " + (wk.length ? "Gym sessions this week: "+sess+" of 4"+(ef.length?", average effort "+(Math.round(d3.mean(ef,e=>e.effort)*10)/10)+"/10.":".") : "");
   }
 
   function renderTable(){
     const box = $("table"); box.textContent = "";
     if(!entries.length){ const p=document.createElement("p"); p.className="empty"; p.textContent="Nothing logged yet. Your days will show up here."; box.appendChild(p); return; }
     const tbl = document.createElement("table"), thead=document.createElement("thead"), hr=document.createElement("tr");
-    ["Day","Weight","Calories","Protein","Steps","Session"].forEach(h=>{const th=document.createElement("th"); th.textContent=h; hr.appendChild(th);});
+    ["Day","Weight","Calories","Protein","Steps","Session","Sleep"].forEach(h=>{const th=document.createElement("th"); th.textContent=h; hr.appendChild(th);});
     thead.appendChild(hr); tbl.appendChild(thead);
     const tb=document.createElement("tbody");
     entries.slice().reverse().slice(0,28).forEach(e=>{
@@ -466,7 +488,8 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
       cell(typeof e.kcal==="number"?fInt(e.kcal):"—", typeof e.kcal!=="number");
       cell(typeof e.protein==="number"?e.protein+" g":"—", typeof e.protein!=="number");
       cell(typeof e.steps==="number"?fInt(e.steps):"—", typeof e.steps!=="number");
-      cell(e.session ? e.session[0].toUpperCase()+e.session.slice(1) : "—", !e.session);
+      cell(e.session ? e.session[0].toUpperCase()+e.session.slice(1)+(e.effort!=null?" · "+e.effort+"/10":"") : "—", !e.session);
+      cell(e.sleep!=null ? SLEEP[e.sleep] : "—", e.sleep==null);
       const open=()=>{ loadDate(e.date); $("log-day").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth", block:"start"}); };
       tr.addEventListener("click",open); tr.addEventListener("keydown",ev=>{ if(ev.key==="Enter") open(); });
       tb.appendChild(tr);
@@ -479,10 +502,32 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     drawWeight();
     drawBars("kcal-chart","kcal",kcalTarget,v=>fInt(Math.round(v))," kcal");
     drawBars("protein-chart","protein",()=>PLAN.protein,v=>Math.round(v)," g");
-    drawBars("steps-chart","steps",()=>PLAN.steps,v=>fInt(Math.round(v)),"");
+    drawBars("steps-chart","steps",()=>PLAN.steps,v=>fInt(Math.round(v)),""); drawBars("sleep-chart","sleep",()=>4,v=>SLEEP[Math.round(v)]||v,"");
   }
 
   // ---------- form ----------
+  let effortV = null;
+  const effortBox = $("effort");
+  for(let i=1;i<=10;i++){
+    const lab = document.createElement("label"), inp = document.createElement("input"), bar = document.createElement("span");
+    inp.type="radio"; inp.name="effort"; inp.value=i; inp.setAttribute("aria-label","Effort "+i+" of 10");
+    bar.style.height = (28+i*7.2)+"%";
+    inp.addEventListener("change", () => setEffort(i));
+    lab.append(inp, bar); effortBox.appendChild(lab);
+  }
+  function setEffort(v){
+    effortV = v;
+    effortBox.querySelectorAll("label").forEach((l,i)=>{ l.classList.toggle("on", v!=null && i<v); l.querySelector("input").checked = v===i+1; });
+    const out = $("effort-val"); out.textContent="";
+    if(v==null){ out.textContent="Tap a bar"; return; }
+    const b=document.createElement("b"); b.textContent=v+"/10"; out.append(b, document.createTextNode(" "+effortWord(v)));
+  }
+  function showEffort(){
+    const s = (form.querySelector('input[name=sess]:checked')||{}).value;
+    $("effort-wrap").hidden = !(s==="upper"||s==="lower");
+  }
+  form.querySelectorAll('input[name=sess]').forEach(r=>r.addEventListener("change", showEffort));
+
   function loadDate(s){
     $("f-date").value = s;
     const e = entries.find(x=>x.date===s);
@@ -490,8 +535,12 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     $("f-kcal").value = e && e.kcal!=null ? e.kcal : "";
     $("f-protein").value = e && e.protein!=null ? e.protein : "";
     $("f-steps").value = e && e.steps!=null ? e.steps : "";
+    $("f-carbs").value = e && e.carbs!=null ? e.carbs : "";
+    $("f-fat").value = e && e.fat!=null ? e.fat : "";
     const sess = (e && e.session) || null;
     form.querySelectorAll('input[name=sess]').forEach(r=>r.checked = r.value===sess);
+    form.querySelectorAll('input[name=sleep]').forEach(r=>r.checked = e!=null && Number(r.value)===e.sleep);
+    setEffort(e && e.effort!=null ? e.effort : null); showEffort();
     $("del").hidden = !e;
     $("save").textContent = e ? "Update day" : "Save day";
   }
@@ -505,8 +554,11 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     const date = $("f-date").value;
     if(!date){ say("Pick a date first.", 1); return; }
     const rec = {date, weight:numOrNull("f-weight"), kcal:numOrNull("f-kcal",1), protein:numOrNull("f-protein",1), steps:numOrNull("f-steps",1),
-      session:(form.querySelector('input[name=sess]:checked')||{}).value || null};
-    if([rec.weight,rec.kcal,rec.protein,rec.steps].some(Number.isNaN)){ say("One of the numbers isn't a number. Check the fields and save again.",1); return; }
+      carbs:numOrNull("f-carbs",1), fat:numOrNull("f-fat",1),
+      session:(form.querySelector('input[name=sess]:checked')||{}).value || null,
+      sleep:Number((form.querySelector('input[name=sleep]:checked')||{}).value) || null};
+    rec.effort = (rec.session==="upper"||rec.session==="lower") ? effortV : null;
+    if([rec.weight,rec.kcal,rec.protein,rec.carbs,rec.fat,rec.steps].some(Number.isNaN)){ say("One of the numbers isn't a number. Check the fields and save again.",1); return; }
     if(rec.weight!=null && (rec.weight<30||rec.weight>200)){ say("That weight looks off. Enter it in kg, like 76.4.",1); return; }
     rec.updated = new Date().toISOString();
     $("save").disabled = true;
@@ -532,11 +584,14 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     const n = v => typeof v==="number" && isFinite(v) ? v : null;
     const date = /^\d{4}-\d{2}-\d{2}$/.test(d.date||"") ? d.date : id;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-    return {date, weight:n(d.weight), kcal:n(d.kcal), protein:n(d.protein), steps:n(d.steps), session:["upper","lower","rest"].includes(d.session)?d.session:null};
+    return {date, weight:n(d.weight), kcal:n(d.kcal), protein:n(d.protein), steps:n(d.steps), carbs:n(d.carbs), fat:n(d.fat),
+      session:["upper","lower","rest"].includes(d.session)?d.session:null,
+      effort:Number.isInteger(d.effort)&&d.effort>=1&&d.effort<=10?d.effort:null,
+      sleep:Number.isInteger(d.sleep)&&d.sleep>=1&&d.sleep<=5?d.sleep:null};
   }
 
   // ---------- phone tabs ----------
-  function drawCharts(){ drawWeight(); drawBars("kcal-chart","kcal",kcalTarget,v=>fInt(Math.round(v))," kcal"); drawBars("protein-chart","protein",()=>PLAN.protein,v=>Math.round(v)," g"); drawBars("steps-chart","steps",()=>PLAN.steps,v=>fInt(Math.round(v)),""); }
+  function drawCharts(){ drawWeight(); drawBars("kcal-chart","kcal",kcalTarget,v=>fInt(Math.round(v))," kcal"); drawBars("protein-chart","protein",()=>PLAN.protein,v=>Math.round(v)," g"); drawBars("steps-chart","steps",()=>PLAN.steps,v=>fInt(Math.round(v)),""); drawBars("sleep-chart","sleep",()=>4,v=>SLEEP[Math.round(v)]||v,""); }
   function setView(v){
     if(!["today","progress","history"].includes(v)) v = "today";
     document.body.dataset.view = v;
@@ -546,7 +601,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => { setView(b.dataset.go); window.scrollTo(0,0); }));
   setView("today");
   // ---------- start ----------
-  let rT; const ro = new ResizeObserver(()=>{ clearTimeout(rT); rT=setTimeout(()=>{ drawWeight(); drawBars("kcal-chart","kcal",kcalTarget,v=>fInt(Math.round(v))," kcal"); drawBars("protein-chart","protein",()=>PLAN.protein,v=>Math.round(v)," g"); drawBars("steps-chart","steps",()=>PLAN.steps,v=>fInt(Math.round(v)),""); },80); });
+  let rT; const ro = new ResizeObserver(()=>{ clearTimeout(rT); rT=setTimeout(()=>{ drawWeight(); drawBars("kcal-chart","kcal",kcalTarget,v=>fInt(Math.round(v))," kcal"); drawBars("protein-chart","protein",()=>PLAN.protein,v=>Math.round(v)," g"); drawBars("steps-chart","steps",()=>PLAN.steps,v=>fInt(Math.round(v)),""); drawBars("sleep-chart","sleep",()=>4,v=>SLEEP[Math.round(v)]||v,""); },80); });
   ro.observe(document.querySelector(".wrap"));
 
   // ---------- storage: this device ----------
@@ -562,121 +617,8 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   loadDate(todayStr()); renderAll();
 
 
-  // ---------- routine checklist ----------
-  const RKEY = "cut-routine-v1";
-  const rid = () => Math.random().toString(36).slice(2,9);
-  const PLAN_AM = [["Brush teeth",["brush teeth"]],["Rinse face",["rinse face","face wash"]],["Moisturiser",["moisturiser"]],["Sunscreen",["sunscreen"]],["Lip balm",["lip balm"]],["Creatine",["creatine"]]];
-  const PLAN_PM = [["Shower",["shower","shower / bath"]],["Brush teeth",["brush teeth"]],["Floss",["floss"]],["Jelly Joker",["jelly joker","face wash","cleanser"]],["Baume B5",["baume b5","moisturiser"]],["Lip balm (Baume)",["lip balm (baume)","lip balm"]],["Accutane",["accutane"]],["D3 + K2",["d3 + k2","vitamins"]],["Omega-3",["omega-3"]],["Magnesium",["magnesium"]],["Deep Space",["deep space"]]];
-  const defaultItems = () => ({ am: PLAN_AM.map(([name])=>({id:rid(),name})), pm: PLAN_PM.map(([name])=>({id:rid(),name})) });
-  // Rebuild a part to the plan, reusing ids of matching old items so history is kept; unknown old items are kept at the end.
-  function toPlan(oldList, plan){
-    const left = oldList.slice(), out = [];
-    plan.forEach(([name, aliases]) => {
-      const i = left.findIndex(it => aliases.includes(it.name.trim().toLowerCase()));
-      if(i>=0){ const it = left.splice(i,1)[0]; out.push({id:it.id, name}); } else out.push({id:rid(), name});
-    });
-    return out.concat(left);
-  }
-  let routine = {items:defaultItems(), days:{}};
-  let rEditing = false;
-  try { const raw = localStorage.getItem(RKEY); if(raw){ const r = JSON.parse(raw); if(r && r.items && Array.isArray(r.items.am) && Array.isArray(r.items.pm)) routine = {items:r.items, days:r.days||{}, v2:!!r.v2}; } } catch(e){}
-  // one-time: match the skincare + supplement plan (13 Nov)
-  if(!routine.v2){
-    routine.items = { am: toPlan(routine.items.am, PLAN_AM), pm: toPlan(routine.items.pm, PLAN_PM) };
-    routine.v2 = true;
-    try{ localStorage.setItem(RKEY, JSON.stringify(routine)); }catch(e){}
-  }
-  function rSave(){ try{ localStorage.setItem(RKEY, JSON.stringify(routine)); }catch(e){ say("Couldn't save the routine on this device.",1); } }
-  const rDate = $("r-date");
-  rDate.value = todayStr();
-  function rList(part){
-    const ul = $("r-"+part); ul.textContent = "";
-    const day = routine.days[rDate.value] || {};
-    routine.items[part].forEach((it, idx) => {
-      const li = document.createElement("li");
-      if(rEditing){
-        const row = document.createElement("div"); row.className = "edit";
-        const inp = document.createElement("input"); inp.value = it.name; inp.setAttribute("aria-label","Item name");
-        inp.addEventListener("change", () => { const v = inp.value.trim(); if(v){ it.name = v; rSave(); rGrid(); } else inp.value = it.name; });
-        const del = document.createElement("button"); del.type="button"; del.className="solid"; del.textContent="Remove";
-        del.addEventListener("click", () => { routine.items[part].splice(idx,1); rSave(); rRender(); });
-        row.append(inp, del); li.appendChild(row);
-      } else {
-        const lab = document.createElement("label"); const cb = document.createElement("input"); cb.type="checkbox"; cb.checked = !!day[it.id];
-        const t = document.createElement("span"); t.textContent = it.name;
-        if(cb.checked) lab.classList.add("done");
-        cb.addEventListener("change", () => {
-          const d = routine.days[rDate.value] || (routine.days[rDate.value] = {});
-          if(cb.checked) d[it.id] = true; else delete d[it.id];
-          if(!Object.keys(d).length) delete routine.days[rDate.value];
-          lab.classList.toggle("done", cb.checked); rSave(); rSub(); rGrid();
-        });
-        lab.append(cb, t); li.appendChild(lab);
-      }
-      ul.appendChild(li);
-    });
-    if(rEditing){
-      const li = document.createElement("li"); const row = document.createElement("div"); row.className="edit";
-      const inp = document.createElement("input"); inp.placeholder = part==="am" ? "Add a morning item" : "Add an evening item"; inp.setAttribute("aria-label", inp.placeholder);
-      const add = document.createElement("button"); add.type="button"; add.className="solid"; add.textContent="Add";
-      const go = () => { const v = inp.value.trim(); if(!v) return; routine.items[part].push({id:rid(), name:v}); rSave(); rRender(); const again = $("r-"+part).querySelector("li:last-child input"); if(again) again.focus(); };
-      add.addEventListener("click", go); inp.addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); go(); } });
-      row.append(inp, add); li.appendChild(row); ul.appendChild(li);
-    }
-  }
-  function rSub(){
-    const day = routine.days[rDate.value] || {};
-    const c = part => routine.items[part].filter(it=>day[it.id]).length;
-    const label = rDate.value===todayStr() ? "today" : fmtDay(toD(dn(rDate.value)));
-    $("r-sub").textContent = "Morning "+c("am")+" of "+routine.items.am.length+", evening "+c("pm")+" of "+routine.items.pm.length+" done "+label+".";
-  }
-  function rGrid(){
-    const box = $("r-grid"); box.textContent = "";
-    const end = Math.max(dn(rDate.value), dn(todayStr())) , sel = dn(rDate.value);
-    const days = d3.range(end-13, end+1);
-    const tbl = document.createElement("table"), hr = document.createElement("tr");
-    hr.appendChild(document.createElement("th"));
-    days.forEach(n => { const th = document.createElement("th"); th.textContent = d3.utcFormat("%a")(toD(n))[0]; th.title = fmtDay(toD(n)); if(n===sel) th.className = "sel"; hr.appendChild(th); });
-    const thead = document.createElement("thead"); thead.appendChild(hr); tbl.appendChild(thead);
-    const tb = document.createElement("tbody");
-    [["am","AM"],["pm","PM"]].forEach(([part,tag]) => routine.items[part].forEach(it => {
-      const tr = document.createElement("tr"); const nm = document.createElement("td"); nm.className="nm";
-      const sp = document.createElement("span"); sp.textContent = tag+" "; nm.append(sp, document.createTextNode(it.name)); nm.title = it.name; tr.appendChild(nm);
-      days.forEach(n => { const td = document.createElement("td"); const i = document.createElement("i"); const s = ds(n);
-        if((routine.days[s]||{})[it.id]) i.className = "y";
-        i.title = fmtDay(toD(n))+": "+it.name+((routine.days[s]||{})[it.id]?" done":" not done");
-        td.appendChild(i); tr.appendChild(td); });
-      tb.appendChild(tr);
-    }));
-    tbl.appendChild(tb); box.appendChild(tbl);
-  }
-  const rcols = $("rcols");
-  function setPart(p){ rcols.dataset.part = p; document.querySelectorAll('input[name=rpart]').forEach(r => r.checked = r.value===p); }
-  document.querySelectorAll('input[name=rpart]').forEach(r => r.addEventListener("change", () => setPart(r.value)));
-  setPart(new Date().getHours() < 15 ? "am" : "pm");
-  function rRender(){ rList("am"); rList("pm"); rSub(); rGrid(); $("r-edit").textContent = rEditing ? "Done editing" : "Edit items";
-    $("r-post").hidden = !(rEditing && routine.items.pm.some(it => it.name.trim().toLowerCase()==="accutane")); }
-  $("r-post").addEventListener("click", () => {
-    const b = $("r-post");
-    if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Tap again to confirm"; setTimeout(()=>{ b.dataset.armed=""; b.textContent="Accutane finished: switch routine"; },3000); return; }
-    b.dataset.armed="";
-    const pm = routine.items.pm, i = pm.findIndex(it => it.name.trim().toLowerCase()==="accutane");
-    if(i>=0) pm.splice(i,1);
-    const jj = pm.findIndex(it => it.name==="Jelly Joker");
-    pm.splice(jj>=0 ? jj+1 : pm.length, 0, {id:rid(), name:"Tretinoin"});
-    const am = routine.items.am, r = am.findIndex(it => it.name==="Rinse face");
-    am.splice(r>=0 ? r+1 : am.length, 0, {id:rid(), name:"Azelaic acid (from week 5)"});
-    const m = am.find(it => it.name==="Moisturiser"); if(m) m.name = "Hydration Station";
-    rSave(); rEditing = false; rRender(); say("Routine switched: Tretinoin added at night, azelaic acid in the morning.");
-  });
-  rDate.addEventListener("change", () => { if(!rDate.value) rDate.value = todayStr(); rRender(); });
-  $("r-prev").addEventListener("click", () => { rDate.value = ds(dn(rDate.value)-1); rRender(); });
-  $("r-next").addEventListener("click", () => { rDate.value = ds(dn(rDate.value)+1); rRender(); });
-  $("r-edit").addEventListener("click", () => { rEditing = !rEditing; rRender(); });
-  rRender();
-
   $("export").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify({app:"cut-tracker", exported:new Date().toISOString(), entries, routine}, null, 1)], {type:"application/json"});
+    const blob = new Blob([JSON.stringify({app:"cut-tracker", exported:new Date().toISOString(), entries}, null, 1)], {type:"application/json"});
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "cut-log-"+todayStr()+".json";
     document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 1000);
     say("Backup downloaded with "+entries.length+" days.");
@@ -686,10 +628,8 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     try {
       const data = JSON.parse(await f.text());
       const list = (Array.isArray(data) ? data : data.entries || []).map(d=>clean(d||{}, d&&d.date)).filter(Boolean);
-      const r = data && data.routine;
-      if(!list.length && !r){ say("That file has no days in it.",1); return; }
+      if(!list.length){ say("That file has no days in it.",1); return; }
       list.forEach(upsertLocal); persist();
-      if(r && r.items && Array.isArray(r.items.am) && Array.isArray(r.items.pm)){ routine = {items:r.items, days:Object.assign({}, routine.days, r.days||{})}; rSave(); rRender(); }
       say("Restored "+list.length+" days from the backup."); loadDate($("f-date").value || todayStr()); renderAll();
     } catch(e){ say("That file isn't a backup from this page.",1); }
     ev.target.value = "";
